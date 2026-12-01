@@ -1,0 +1,668 @@
+<mujoco model="wiserli_atal_factory_battery_sorting">
+  <!-- Include WISERLI-ATAL-C1.1 6-DOF Cobot + Robotiq 2F-85 Gripper + Wrist RGB-D Camera -->
+  <include file="wiserli_atal_2f85.xml"/>
+
+  <statistic center="0.12 0.0 -0.10" extent="2.2"/>
+
+  <visual>
+    <headlight diffuse="0.55 0.55 0.55" ambient="0.28 0.28 0.30" specular="0.15 0.15 0.15"/>
+    <rgba haze="0.12 0.14 0.18 1"/>
+    <global azimuth="140" elevation="-26" offwidth="1280" offheight="720"/>
+    <quality shadowsize="4096"/>
+    <map znear="0.02" zfar="20"/>
+  </visual>
+
+  <default>
+    <default class="factory_static">
+      <geom condim="3" friction="0.8 0.005 0.0001"/>
+    </default>
+    <default class="factory_visual">
+      <geom contype="0" conaffinity="0" group="2"/>
+    </default>
+    <default class="bin_wall">
+      <geom type="box" friction="0.7 0.005 0.0001" solimp="0.92 0.98 0.001" solref="0.006 1"/>
+    </default>
+    <default class="bin_cushion">
+      <geom type="box" friction="1.4 0.01 0.001" solimp="0.90 0.96 0.002" solref="0.022 1.2"/>
+    </default>
+    <default class="battery_geom">
+      <geom group="3" condim="4" friction="1.35 0.012 0.002" solimp="0.96 0.995 0.0008" solref="0.004 1"/>
+    </default>
+    <default class="battery_vis">
+      <geom contype="0" conaffinity="0" group="2" mass="0"/>
+    </default>
+    <default class="garbage_geom">
+      <geom group="3" condim="4" friction="1.25 0.010 0.002" solimp="0.95 0.99 0.001" solref="0.004 1"/>
+    </default>
+  </default>
+
+  <asset>
+    <!-- Skybox & Industrial Lighting Textures -->
+    <texture type="skybox" builtin="gradient" rgb1="0.16 0.20 0.26" rgb2="0.05 0.06 0.08" width="512" height="512"/>
+
+    <!-- Factory Floor, Conveyor Belt & Panel Textures -->
+    <texture type="2d" name="tex_factory_floor" file="assets/factory/textures/factory_floor.png"/>
+    <texture type="2d" name="tex_conveyor_belt" file="assets/factory/textures/conveyor_belt.png"/>
+    <texture type="2d" name="tex_control_panel" file="assets/factory/textures/control_panel.png"/>
+
+    <!-- Sorting Bin Signage Textures -->
+    <texture type="2d" name="tex_bin_duracell" file="assets/factory/textures/bin_label_duracell.png"/>
+    <texture type="2d" name="tex_bin_energizer" file="assets/factory/textures/bin_label_energizer.png"/>
+    <texture type="2d" name="tex_bin_panasonic" file="assets/factory/textures/bin_label_panasonic.png"/>
+    <texture type="2d" name="tex_bin_samsung" file="assets/factory/textures/bin_label_samsung.png"/>
+    <texture type="2d" name="tex_bin_reject" file="assets/factory/textures/bin_label_reject.png"/>
+
+    <!-- Original Brand Battery Label Textures -->
+    <texture type="2d" name="tex_bat_duracell_d" file="assets/factory/textures/bat_duracell_d.png"/>
+    <texture type="2d" name="tex_bat_duracell_9v" file="assets/factory/textures/bat_duracell_9v.png"/>
+    <texture type="2d" name="tex_bat_energizer_c" file="assets/factory/textures/bat_energizer_max_c.png"/>
+    <texture type="2d" name="tex_bat_energizer_d" file="assets/factory/textures/bat_energizer_ind_d.png"/>
+    <texture type="2d" name="tex_bat_panasonic_18650" file="assets/factory/textures/bat_panasonic_18650.png"/>
+    <texture type="2d" name="tex_bat_samsung_21700" file="assets/factory/textures/bat_samsung_21700_blue.png"/>
+    <texture type="2d" name="tex_bat_samsung_30q" file="assets/factory/textures/bat_samsung_18650_pink.png"/>
+    <texture type="2d" name="tex_bat_scrap" file="assets/factory/textures/bat_scrap_reject.png"/>
+
+    <!-- Garbage Debris Textures -->
+    <texture type="2d" name="tex_garb_soda_red" file="assets/factory/textures/garbage_soda_red.png"/>
+    <texture type="2d" name="tex_garb_soda_blue" file="assets/factory/textures/garbage_soda_blue.png"/>
+    <texture type="2d" name="tex_garb_cardboard" file="assets/factory/textures/garbage_cardboard.png"/>
+    <texture type="2d" name="tex_garb_wrapper" file="assets/factory/textures/garbage_wrapper.png"/>
+    <texture type="2d" name="tex_garb_pcb" file="assets/factory/textures/garbage_pcb.png"/>
+    <texture type="2d" name="tex_garb_bottle" file="assets/factory/textures/garbage_bottle_label.png"/>
+
+    <!-- Factory Materials -->
+    <material name="mat_factory_floor" texture="tex_factory_floor" texuniform="true" texrepeat="2 2" reflectance="0.04" specular="0.18" shininess="0.25"/>
+    <material name="mat_conveyor_belt" texture="tex_conveyor_belt" specular="0.12" shininess="0.18"/>
+    <material name="mat_control_panel" texture="tex_control_panel" specular="0.15" shininess="0.25"/>
+
+    <material name="mat_bin_lbl_duracell" texture="tex_bin_duracell" specular="0.1" shininess="0.1"/>
+    <material name="mat_bin_lbl_energizer" texture="tex_bin_energizer" specular="0.1" shininess="0.1"/>
+    <material name="mat_bin_lbl_panasonic" texture="tex_bin_panasonic" specular="0.1" shininess="0.1"/>
+    <material name="mat_bin_lbl_samsung" texture="tex_bin_samsung" specular="0.1" shininess="0.1"/>
+    <material name="mat_bin_lbl_reject" texture="tex_bin_reject" specular="0.1" shininess="0.1"/>
+
+    <material name="mat_bat_duracell_d" texture="tex_bat_duracell_d" specular="0.35" shininess="0.45"/>
+    <material name="mat_bat_duracell_9v" texture="tex_bat_duracell_9v" specular="0.35" shininess="0.45"/>
+    <material name="mat_bat_energizer_c" texture="tex_bat_energizer_c" specular="0.45" shininess="0.55"/>
+    <material name="mat_bat_energizer_d" texture="tex_bat_energizer_d" specular="0.40" shininess="0.50"/>
+    <material name="mat_bat_panasonic_18650" texture="tex_bat_panasonic_18650" specular="0.45" shininess="0.60"/>
+    <material name="mat_bat_samsung_21700" texture="tex_bat_samsung_21700" specular="0.45" shininess="0.60"/>
+    <material name="mat_bat_samsung_30q" texture="tex_bat_samsung_30q" specular="0.45" shininess="0.60"/>
+    <material name="mat_bat_scrap" texture="tex_bat_scrap" specular="0.15" shininess="0.20"/>
+
+    <!-- Garbage Debris Materials -->
+    <material name="mat_garb_soda_red" texture="tex_garb_soda_red" specular="0.65" shininess="0.75"/>
+    <material name="mat_garb_soda_blue" texture="tex_garb_soda_blue" specular="0.65" shininess="0.75"/>
+    <material name="mat_garb_cardboard" texture="tex_garb_cardboard" specular="0.05" shininess="0.10"/>
+    <material name="mat_garb_wrapper" texture="tex_garb_wrapper" specular="0.50" shininess="0.55"/>
+    <material name="mat_garb_pcb" texture="tex_garb_pcb" specular="0.35" shininess="0.45"/>
+    <material name="mat_garb_bottle_lbl" texture="tex_garb_bottle" specular="0.45" shininess="0.55"/>
+    <material name="mat_pet_plastic" rgba="0.68 0.86 0.96 0.55" specular="0.85" shininess="0.90"/>
+    <material name="mat_pet_cap" rgba="0.12 0.45 0.85 1" specular="0.4" shininess="0.5"/>
+
+    <!-- Structural & Metallic Materials -->
+    <material name="mat_steel_dark" rgba="0.16 0.18 0.21 1" specular="0.35" shininess="0.45"/>
+    <material name="mat_steel_frame" rgba="0.28 0.31 0.35 1" specular="0.35" shininess="0.45"/>
+    <material name="mat_aluminum" rgba="0.58 0.61 0.65 1" specular="0.45" shininess="0.55"/>
+    <material name="mat_stainless" rgba="0.68 0.71 0.75 1" specular="0.55" shininess="0.65"/>
+    <material name="mat_battery_nickel" rgba="0.72 0.74 0.77 1" specular="0.65" shininess="0.75"/>
+    <material name="mat_safety_yellow" rgba="0.92 0.72 0.08 1" specular="0.25" shininess="0.35"/>
+    <material name="mat_safety_black" rgba="0.09 0.09 0.10 1" specular="0.15" shininess="0.2"/>
+    <material name="mat_rubber_dark" rgba="0.11 0.11 0.13 1" specular="0.05" shininess="0.1"/>
+    <material name="mat_wall_slate" rgba="0.36 0.39 0.44 1" specular="0.1" shininess="0.15"/>
+    <material name="mat_wall_lower" rgba="0.24 0.27 0.31 1" specular="0.15" shininess="0.2"/>
+    <material name="mat_glass_panel" rgba="0.55 0.72 0.82 0.18" specular="0.9" shininess="0.95"/>
+    <material name="mat_motor_blue" rgba="0.14 0.32 0.56 1" specular="0.4" shininess="0.5"/>
+    <material name="mat_estop_red" rgba="0.85 0.10 0.10 1" specular="0.4" shininess="0.5"/>
+
+    <!-- Color-Coded Sorting Bin Plastics -->
+    <material name="mat_bin_duracell" rgba="0.78 0.44 0.16 1" specular="0.25" shininess="0.35"/>
+    <material name="mat_bin_energizer" rgba="0.76 0.16 0.15 1" specular="0.25" shininess="0.35"/>
+    <material name="mat_bin_panasonic" rgba="0.16 0.54 0.28 1" specular="0.25" shininess="0.35"/>
+    <material name="mat_bin_samsung" rgba="0.16 0.46 0.76 1" specular="0.25" shininess="0.35"/>
+    <material name="mat_bin_reject" rgba="0.86 0.65 0.10 1" specular="0.25" shininess="0.35"/>
+
+    <!-- UV-Mapped Factory Meshes (paths resolved relative to meshdir="assets") -->
+    <mesh name="mesh_sleeve_d" file="factory/meshes/sleeve_d_cell.obj" inertia="shell"/>
+    <mesh name="mesh_sleeve_c" file="factory/meshes/sleeve_c_cell.obj" inertia="shell"/>
+    <mesh name="mesh_sleeve_18650" file="factory/meshes/sleeve_18650.obj" inertia="shell"/>
+    <mesh name="mesh_sleeve_21700" file="factory/meshes/sleeve_21700.obj" inertia="shell"/>
+    <mesh name="mesh_sleeve_scrap" file="factory/meshes/sleeve_scrap.obj" inertia="shell"/>
+    <mesh name="mesh_casing_9v" file="factory/meshes/casing_9v.obj" inertia="shell"/>
+    <mesh name="mesh_placard_bin" file="factory/meshes/placard_bin.obj" inertia="shell"/>
+    <mesh name="mesh_placard_reject" file="factory/meshes/placard_reject.obj" inertia="shell"/>
+    <mesh name="mesh_panel_control" file="factory/meshes/panel_control.obj" inertia="shell"/>
+    <mesh name="mesh_conveyor_belt_skin" file="factory/meshes/conveyor_belt_skin.obj" inertia="shell"/>
+    <mesh name="mesh_garb_soda_can" file="factory/meshes/garbage_soda_can.obj" inertia="shell"/>
+    <mesh name="mesh_garb_cardboard" file="factory/meshes/garbage_cardboard.obj" inertia="shell"/>
+    <mesh name="mesh_garb_wrapper" file="factory/meshes/garbage_wrapper.obj" inertia="shell"/>
+    <mesh name="mesh_garb_pcb" file="factory/meshes/garbage_pcb.obj" inertia="shell"/>
+    <mesh name="mesh_garb_bottle_lbl" file="factory/meshes/garbage_bottle_label.obj" inertia="shell"/>
+  </asset>
+
+  <worldbody>
+    <!-- ===================================================================== -->
+    <!-- CAMERAS (Overview, Overhead Vision Gantry, Conveyor, Bins)            -->
+    <!-- ===================================================================== -->
+    <camera name="factory_overview" pos="1.45 -1.35 0.95" xyaxes="0.68 0.73 0.0  -0.36 0.34 0.87" fovy="49"/>
+    <camera name="conveyor_closeup" pos="1.05 -0.15 0.42" xyaxes="0.14 0.99 0.0  -0.46 0.06 0.89" fovy="45"/>
+    <camera name="bins_view" pos="-0.95 0.18 0.72" xyaxes="-0.18 -0.98 0.0  0.52 -0.09 0.85" fovy="52"/>
+
+    <!-- ===================================================================== -->
+    <!-- INDUSTRIAL FACTORY LIGHTING                                           -->
+    <!-- ===================================================================== -->
+    <light name="overhead_key" pos="0.3 0.0 2.5" dir="0 0 -1" diffuse="0.58 0.59 0.62" specular="0.25 0.25 0.25" directional="true" castshadow="false"/>
+    <light name="workcell_spot" pos="0.40 -0.30 1.85" dir="-0.12 0.12 -1" diffuse="0.65 0.67 0.70" specular="0.30 0.30 0.30" directional="false" cutoff="65" exponent="1.5" castshadow="true"/>
+    <light name="fill_bins" pos="-0.65 0.35 1.25" dir="0.25 -0.20 -1" diffuse="0.42 0.44 0.48" specular="0.15 0.15 0.15" directional="false" cutoff="70"/>
+
+    <!-- ===================================================================== -->
+    <!-- FACTORY FLOOR, SAFETY BOUNDARY & BACK BAY WALLS                       -->
+    <!-- ===================================================================== -->
+    <geom name="factory_floor" pos="0 0 -0.75" size="0 0 0.05" type="plane" material="mat_factory_floor" condim="3" friction="0.9 0.005 0.0001"/>
+
+    <!-- Yellow Safety Workcell Perimeter Tape (Z = -0.749) -->
+    <body name="safety_floor_markings" pos="0 0 -0.749">
+      <geom class="factory_visual" type="box" pos="-0.02  1.52 0" size="1.15 0.03 0.001" material="mat_safety_yellow"/>
+      <geom class="factory_visual" type="box" pos="-0.02 -1.42 0" size="1.15 0.03 0.001" material="mat_safety_yellow"/>
+      <geom class="factory_visual" type="box" pos=" 1.10  0.05 0" size="0.03 1.47 0.001" material="mat_safety_yellow"/>
+      <geom class="factory_visual" type="box" pos="-1.14  0.05 0" size="0.03 1.47 0.001" material="mat_safety_yellow"/>
+    </body>
+
+    <!-- Factory Bay Backdrop Wall (far behind robot cell so cameras remain open) -->
+    <body name="factory_bay_walls" pos="0 0 -0.75">
+      <!-- Rear Wall at X = -1.75 -->
+      <geom class="factory_visual" type="box" pos="-1.75 0 0.50" size="0.04 2.40 0.50" material="mat_wall_lower"/>
+      <geom class="factory_visual" type="box" pos="-1.75 0 1.65" size="0.04 2.40 0.65" material="mat_wall_slate"/>
+      <geom class="factory_visual" type="box" pos="-1.70 0 1.00" size="0.02 2.40 0.03" material="mat_safety_yellow"/>
+      <!-- Steel I-Beam Columns along rear wall -->
+      <geom class="factory_visual" type="box" pos="-1.68 -1.60 1.15" size="0.06 0.06 1.15" material="mat_steel_frame"/>
+      <geom class="factory_visual" type="box" pos="-1.68  0.00 1.15" size="0.06 0.06 1.15" material="mat_steel_frame"/>
+      <geom class="factory_visual" type="box" pos="-1.68  1.60 1.15" size="0.06 0.06 1.15" material="mat_steel_frame"/>
+      <!-- Far Left Wall at Y = +2.35 -->
+      <geom class="factory_visual" type="box" pos="0.05 2.35 0.50" size="1.80 0.04 0.50" material="mat_wall_lower"/>
+      <geom class="factory_visual" type="box" pos="0.05 2.35 1.65" size="1.80 0.04 0.65" material="mat_wall_slate"/>
+    </body>
+
+    <!-- Safety Corner Bollards & Guard Rails around Workcell -->
+    <body name="safety_bollards" pos="0 0 -0.75">
+      <geom type="cylinder" pos=" 1.08 -1.40 0.35" size="0.032 0.35" material="mat_safety_yellow"/>
+      <geom type="cylinder" pos=" 1.08 -1.40 0.58" size="0.033 0.05" material="mat_safety_black"/>
+      <geom type="cylinder" pos=" 1.08  1.50 0.35" size="0.032 0.35" material="mat_safety_yellow"/>
+      <geom type="cylinder" pos=" 1.08  1.50 0.58" size="0.033 0.05" material="mat_safety_black"/>
+      <geom type="cylinder" pos="-1.12 -1.40 0.35" size="0.032 0.35" material="mat_safety_yellow"/>
+      <geom type="cylinder" pos="-1.12  1.50 0.35" size="0.032 0.35" material="mat_safety_yellow"/>
+      <!-- Low Perimeter Guard Rails on Left & Back -->
+      <geom class="factory_visual" type="box" pos="-0.02 1.50 0.45" size="1.10 0.018 0.022" material="mat_aluminum"/>
+      <geom class="factory_visual" type="box" pos="-1.12 0.05 0.45" size="0.018 1.45 0.022" material="mat_aluminum"/>
+      <geom class="factory_visual" type="box" pos="-1.12 0.05 0.68" size="0.006 1.40 0.22" material="mat_glass_panel"/>
+    </body>
+
+    <!-- ===================================================================== -->
+    <!-- ROBOT PEDESTAL STAND (Elevates base_link from floor Z=-0.75 to Z=0.0) -->
+    <!-- ===================================================================== -->
+    <body name="robot_pedestal" pos="0 0 0">
+      <!-- Floor Anchor Plate -->
+      <geom name="pedestal_floor_plate" type="box" pos="0 0 -0.735" size="0.22 0.22 0.015" material="mat_steel_dark"/>
+      <!-- 4 Gusset Fins -->
+      <geom class="factory_visual" type="box" pos="0.12 0 -0.66" size="0.04 0.008 0.06" material="mat_steel_frame"/>
+      <geom class="factory_visual" type="box" pos="-0.12 0 -0.66" size="0.04 0.008 0.06" material="mat_steel_frame"/>
+      <geom class="factory_visual" type="box" pos="0 0.12 -0.66" size="0.008 0.04 0.06" material="mat_steel_frame"/>
+      <geom class="factory_visual" type="box" pos="0 -0.12 -0.66" size="0.008 0.04 0.06" material="mat_steel_frame"/>
+      <!-- Main Welded Column -->
+      <geom name="pedestal_column" type="cylinder" pos="0 0 -0.375" size="0.095 0.355" material="mat_steel_frame"/>
+      <!-- Top Precision ISO Mounting Flange -->
+      <geom name="pedestal_top_flange" type="cylinder" pos="0 0 -0.010" size="0.115 0.010" material="mat_aluminum"/>
+      <!-- Safety Collar Accent Ring -->
+      <geom class="factory_visual" type="cylinder" pos="0 0 -0.032" size="0.102 0.008" material="mat_safety_yellow"/>
+    </body>
+
+    <!-- ===================================================================== -->
+    <!-- WISERLI INDUSTRIAL CONTROLLER CABINET + STACK LIGHT + E-STOP          -->
+    <!-- ===================================================================== -->
+    <body name="controller_cabinet" pos="-0.74 -0.68 -0.75" euler="0 0 0.65">
+      <!-- Main NEMA Steel Enclosure -->
+      <geom type="box" pos="0 0 0.42" size="0.19 0.16 0.42" material="mat_steel_frame"/>
+      <!-- Front Textured HMI & Warning Panel (faces -Y before yaw=+0.65 -> toward camera) -->
+      <geom class="factory_visual" type="mesh" mesh="mesh_panel_control" pos="0 -0.162 0.56" material="mat_control_panel"/>
+      <!-- E-Stop Mushroom Button Box on Top Corner -->
+      <geom class="factory_visual" type="box" pos="0.10 -0.11 0.855" size="0.042 0.042 0.018" material="mat_safety_yellow"/>
+      <geom class="factory_visual" type="cylinder" pos="0.10 -0.11 0.885" size="0.022 0.012" material="mat_estop_red"/>
+      <!-- 3-Tier Industrial Status Stack Light Tower -->
+      <geom class="factory_visual" type="cylinder" pos="-0.11 0.08 0.90" size="0.008 0.06" material="mat_aluminum"/>
+      <geom class="factory_visual" type="cylinder" pos="-0.11 0.08 0.975" size="0.024 0.018" rgba="0.1 0.92 0.25 1"/>
+      <geom class="factory_visual" type="cylinder" pos="-0.11 0.08 1.012" size="0.024 0.018" rgba="0.95 0.68 0.08 0.65"/>
+      <geom class="factory_visual" type="cylinder" pos="-0.11 0.08 1.049" size="0.024 0.018" rgba="0.88 0.12 0.12 0.45"/>
+      <!-- Flexible Floor Power Conduit to Robot Pedestal -->
+      <geom class="factory_visual" type="capsule" fromto="0.15 0.12 0.03  0.60 0.58 0.03" size="0.016" material="mat_rubber_dark"/>
+    </body>
+
+    <!-- ===================================================================== -->
+    <!-- MOTORIZED BELT CONVEYOR ASSEMBLY (X=0.40, Y in [-0.95, +0.85], Z=0.0) -->
+    <!-- ===================================================================== -->
+    <body name="conveyor_assembly" pos="0.40 -0.05 0">
+      <!-- Physics Belt Deck (220mm wide cluttered sorting belt; Top surface EXACTLY at Z = 0.000) -->
+      <geom name="conveyor_belt_col" type="box" pos="0 0 -0.012" size="0.110 0.900 0.012"
+        material="mat_rubber_dark" priority="1" condim="4" friction="0.002 0.008 0.002" solimp="0.95 0.99 0.001" solref="0.004 1"/>
+      <!-- Visual UV-Mapped PVC Chevron Belt Skin -->
+      <geom class="factory_visual" type="mesh" mesh="mesh_conveyor_belt_skin" pos="0 0 0.0004" material="mat_conveyor_belt"/>
+      <!-- Return Belt Underside -->
+      <geom class="factory_visual" type="box" pos="0 0 -0.072" size="0.106 0.895 0.004" material="mat_rubber_dark"/>
+
+      <!-- Extruded Aluminum Side Frame Channels -->
+      <geom type="box" pos="-0.123 0 -0.036" size="0.013 0.920 0.042" material="mat_aluminum"/>
+      <geom type="box" pos=" 0.123 0 -0.036" size="0.013 0.920 0.042" material="mat_aluminum"/>
+      <!-- Frame Center Cross-Beams -->
+      <geom class="factory_visual" type="box" pos="0 -0.72 -0.055" size="0.110 0.020 0.015" material="mat_steel_frame"/>
+      <geom class="factory_visual" type="box" pos="0  0.00 -0.055" size="0.110 0.020 0.015" material="mat_steel_frame"/>
+      <geom class="factory_visual" type="box" pos="0  0.72 -0.055" size="0.110 0.020 0.015" material="mat_steel_frame"/>
+
+      <!-- End Drive Drum (+Y) & Tension Idler Roller (-Y) -->
+      <geom class="factory_visual" type="cylinder" pos="0 -0.900 -0.038" euler="0 1.5708 0" size="0.038 0.113" material="mat_stainless"/>
+      <geom class="factory_visual" type="cylinder" pos="0  0.900 -0.038" euler="0 1.5708 0" size="0.038 0.113" material="mat_stainless"/>
+
+      <!-- Side-Mounted Industrial AC Gearmotor & Gearbox at Drive End -->
+      <geom class="factory_visual" type="box" pos="0.163 0.88 -0.038" size="0.030 0.045 0.045" material="mat_steel_dark"/>
+      <geom class="factory_visual" type="cylinder" pos="0.233 0.84 -0.038" euler="1.5708 0 0" size="0.046 0.085" material="mat_motor_blue"/>
+      <geom class="factory_visual" type="box" pos="0.233 0.84 0.015" size="0.024 0.030 0.016" material="mat_steel_dark"/>
+
+      <!-- 4 Conveyor Support Legs + Leveling Feet down to Floor (Z = -0.75) -->
+      <geom type="box" pos="-0.123 -0.72 -0.405" size="0.018 0.018 0.345" material="mat_steel_frame"/>
+      <geom type="box" pos=" 0.123 -0.72 -0.405" size="0.018 0.018 0.345" material="mat_steel_frame"/>
+      <geom type="box" pos="-0.123  0.72 -0.405" size="0.018 0.018 0.345" material="mat_steel_frame"/>
+      <geom type="box" pos=" 0.123  0.72 -0.405" size="0.018 0.018 0.345" material="mat_steel_frame"/>
+      <!-- Lower Cross-Braces & Feet -->
+      <geom class="factory_visual" type="box" pos="0 -0.72 -0.62" size="0.113 0.014 0.014" material="mat_steel_frame"/>
+      <geom class="factory_visual" type="box" pos="0  0.72 -0.62" size="0.113 0.014 0.014" material="mat_steel_frame"/>
+      <geom class="factory_visual" type="cylinder" pos="-0.123 -0.72 -0.742" size="0.028 0.008" material="mat_rubber_dark"/>
+      <geom class="factory_visual" type="cylinder" pos=" 0.123 -0.72 -0.742" size="0.028 0.008" material="mat_rubber_dark"/>
+      <geom class="factory_visual" type="cylinder" pos="-0.123  0.72 -0.742" size="0.028 0.008" material="mat_rubber_dark"/>
+      <geom class="factory_visual" type="cylinder" pos=" 0.123  0.72 -0.742" size="0.028 0.008" material="mat_rubber_dark"/>
+
+      <!-- Stainless Steel Adjustable Guide Rails (202mm upstream/downstream, flared 222mm at pick zone) -->
+      <geom type="box" pos="-0.105 -0.48 0.024" size="0.004 0.42 0.014" material="mat_stainless"/>
+      <geom type="box" pos=" 0.105 -0.48 0.024" size="0.004 0.42 0.014" material="mat_stainless"/>
+      <geom type="box" pos="-0.105  0.52 0.024" size="0.004 0.36 0.014" material="mat_stainless"/>
+      <geom type="box" pos=" 0.105  0.52 0.024" size="0.004 0.36 0.014" material="mat_stainless"/>
+      <!-- Low-profile pick-zone curbs on outer frame (X=+/-0.115, 12mm high: clear of 2F-85 outer pads) -->
+      <geom type="box" pos="-0.115 0.05 0.006" size="0.004 0.115 0.006" material="mat_aluminum"/>
+      <geom type="box" pos=" 0.115 0.05 0.006" size="0.004 0.115 0.006" material="mat_aluminum"/>
+
+      <!-- Upstream Infeed Funnel Chute (Y_local = -0.92..-0.78) -->
+      <geom type="box" pos="-0.116 -0.87 0.044" euler="0 0 -0.25" size="0.005 0.07 0.034" material="mat_stainless"/>
+      <geom type="box" pos=" 0.116 -0.87 0.044" euler="0 0  0.25" size="0.005 0.07 0.034" material="mat_stainless"/>
+
+      <!-- Photoelectric Break-Beam Sensor Pair at Pick Zone (leading edge at Y_world = +0.018) -->
+      <geom class="factory_visual" type="box" pos="-0.118 0.068 0.024" size="0.012 0.014 0.016" material="mat_steel_dark"/>
+      <geom class="factory_visual" type="box" pos=" 0.118 0.068 0.024" size="0.012 0.014 0.016" material="mat_steel_dark"/>
+      <geom class="factory_visual" type="sphere" pos="-0.118 0.068 0.042" size="0.004" rgba="0.1 0.95 0.2 1"/>
+      <geom class="factory_visual" type="sphere" pos=" 0.118 0.068 0.042" size="0.004" rgba="0.95 0.55 0.05 1"/>
+      <!-- Visible Red Laser Sensing Beam across Pick Zone -->
+      <geom name="pick_sensor_beam" class="factory_visual" type="cylinder" pos="0 0.068 0.024" euler="0 1.5708 0" size="0.0008 0.106" rgba="1.0 0.08 0.05 0.60"/>
+
+      <!-- Overhead Machine Vision Inspection Gantry (Y_world = -0.51; tall cantilever for full-belt + pick-zone view) -->
+      <body name="vision_gantry" pos="0 -0.46 0">
+        <geom type="box" pos="-0.132 0 0.39" size="0.015 0.015 0.41" material="mat_aluminum"/>
+        <geom type="box" pos=" 0.132 0 0.39" size="0.015 0.015 0.41" material="mat_aluminum"/>
+        <geom type="box" pos="0 0 0.79" size="0.147 0.016 0.016" material="mat_aluminum"/>
+        <geom class="factory_visual" type="box" pos="0 0.045 0.79" size="0.022 0.048 0.014" material="mat_aluminum"/>
+        <!-- Industrial Machine Vision Smart Camera + LED Ring Light -->
+        <geom class="factory_visual" type="box" pos="0 0.075 0.755" size="0.024 0.024 0.030" material="mat_steel_dark"/>
+        <geom class="factory_visual" type="cylinder" pos="0 0.075 0.724" size="0.038 0.008" material="mat_steel_frame"/>
+        <geom class="factory_visual" type="cylinder" pos="0 0.075 0.715" size="0.030 0.002" rgba="0.95 0.97 1.0 0.95"/>
+        <light name="vision_ring_light" pos="0 0.075 0.70" dir="0 0 -1" diffuse="0.42 0.43 0.45" specular="0.06 0.06 0.06" directional="false" cutoff="72" exponent="1.0" castshadow="false"/>
+        <camera name="vision_overhead" pos="0 0.075 0.710" quat="0.707107 0 0 0.707107" fovy="47"/>
+      </body>
+
+      <!-- Downstream Reject / Waste Slide Chute (slopes downward -0.55 rad into Garbage/Reject Tote) -->
+      <body name="reject_chute" pos="0 0.99 -0.085" euler="-0.55 0 0">
+        <geom type="box" pos="0 0 0" size="0.114 0.14 0.005" material="mat_stainless" priority="1" friction="0.10 0.002 0.0001"/>
+        <geom type="box" pos="-0.111 0 0.024" size="0.004 0.14 0.024" material="mat_stainless"/>
+        <geom type="box" pos=" 0.111 0 0.024" size="0.004 0.14 0.024" material="mat_stainless"/>
+      </body>
+    </body>
+
+    <!-- Visual Moving Conveyor Cleats (mocap bodies scrolled by factory script; static ribs in XML) -->
+    <body name="belt_cleat_00" pos="0.40 -0.88 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_01" pos="0.40 -0.78 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_02" pos="0.40 -0.68 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_03" pos="0.40 -0.58 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_04" pos="0.40 -0.48 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_05" pos="0.40 -0.38 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_06" pos="0.40 -0.28 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_07" pos="0.40 -0.18 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_08" pos="0.40 -0.08 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_09" pos="0.40  0.02 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_10" pos="0.40  0.12 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_11" pos="0.40  0.22 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_12" pos="0.40  0.32 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_13" pos="0.40  0.42 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_14" pos="0.40  0.52 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_15" pos="0.40  0.62 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_16" pos="0.40  0.72 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+    <body name="belt_cleat_17" pos="0.40  0.82 0.0008" mocap="true"><geom class="factory_visual" type="box" size="0.102 0.004 0.0008" rgba="0.14 0.15 0.18 1"/></body>
+
+    <!-- End-of-Line Garbage / Reject Waste Tote on Low Stand (X=0.40, Y=1.15) -->
+    <body name="bin_reject" pos="0.40 1.15 -0.45">
+      <!-- Low Steel Stand -->
+      <geom type="box" pos="0 0 -0.155" size="0.165 0.165 0.145" material="mat_steel_frame"/>
+      <!-- Tote Bottom & Padded Liner -->
+      <geom class="bin_wall" pos="0 0 0" size="0.155 0.155 0.008" material="mat_bin_reject"/>
+      <geom class="bin_cushion" pos="0 0 0.011" size="0.143 0.143 0.004" material="mat_rubber_dark"/>
+      <!-- 4 Tote Walls -->
+      <geom class="bin_wall" pos=" 0.147 0 0.095" size="0.008 0.155 0.095" material="mat_bin_reject"/>
+      <geom class="bin_wall" pos="-0.147 0 0.095" size="0.008 0.155 0.095" material="mat_bin_reject"/>
+      <geom class="bin_wall" pos="0  0.147 0.095" size="0.155 0.008 0.095" material="mat_bin_reject"/>
+      <geom class="bin_wall" pos="0 -0.147 0.095" size="0.155 0.008 0.095" material="mat_bin_reject"/>
+      <!-- Front Signage Facing +X and -Y -->
+      <geom class="factory_visual" type="mesh" mesh="mesh_placard_reject" pos="0.157 0 0.110" euler="0 0 1.5708" material="mat_bin_lbl_reject"/>
+      <geom class="factory_visual" type="mesh" mesh="mesh_placard_reject" pos="0 -0.157 0.110" material="mat_bin_lbl_reject"/>
+    </body>
+
+    <!-- ===================================================================== -->
+    <!-- SORTING BENCH & 4 COLOR-CODED BATTERY SORTING BINS (r = 0.39m)        -->
+    <!-- ===================================================================== -->
+    <!-- Steel Bin Support Table (Deck top at Z = -0.18, separated from pedestal) -->
+    <body name="sorting_bin_table" pos="-0.16 0 -0.18">
+      <!-- U-shaped / Rear-Left-Right Steel Support Deck -->
+      <geom type="box" pos="-0.18  0.00 -0.012" size="0.12 0.48 0.012" material="mat_steel_dark"/>
+      <geom type="box" pos=" 0.14  0.37 -0.012" size="0.20 0.12 0.012" material="mat_steel_dark"/>
+      <geom type="box" pos=" 0.14 -0.37 -0.012" size="0.20 0.12 0.012" material="mat_steel_dark"/>
+      <!-- Support Legs down to Floor (Z = -0.75 -> local Z = -0.57) -->
+      <geom type="box" pos="-0.27  0.44 -0.295" size="0.018 0.018 0.275" material="mat_steel_frame"/>
+      <geom type="box" pos="-0.27 -0.44 -0.295" size="0.018 0.018 0.275" material="mat_steel_frame"/>
+      <geom type="box" pos=" 0.31  0.44 -0.295" size="0.018 0.018 0.275" material="mat_steel_frame"/>
+      <geom type="box" pos=" 0.31 -0.44 -0.295" size="0.018 0.018 0.275" material="mat_steel_frame"/>
+      <!-- Lower Cross-Braces -->
+      <geom class="factory_visual" type="box" pos="-0.27 0 -0.45" size="0.014 0.44 0.014" material="mat_steel_frame"/>
+      <geom class="factory_visual" type="box" pos="0.02  0.44 -0.45" size="0.29 0.014 0.014" material="mat_steel_frame"/>
+      <geom class="factory_visual" type="box" pos="0.02 -0.44 -0.45" size="0.29 0.014 0.014" material="mat_steel_frame"/>
+    </body>
+
+    <!-- BIN 1: DURACELL (Alkaline) at (+0.02, +0.39) -->
+    <body name="bin_duracell" pos="0.02 0.39 -0.18" euler="0 0 0.85">
+      <geom class="bin_wall" pos="0 0 0.006" size="0.085 0.085 0.006" material="mat_bin_duracell"/>
+      <geom class="bin_cushion" pos="0 0 0.015" size="0.072 0.072 0.004" material="mat_rubber_dark"/>
+      <geom class="bin_wall" pos=" 0.079 0 0.068" size="0.006 0.085 0.062" material="mat_bin_duracell"/>
+      <geom class="bin_wall" pos="-0.079 0 0.068" size="0.006 0.085 0.062" material="mat_bin_duracell"/>
+      <geom class="bin_wall" pos="0  0.079 0.068" size="0.085 0.006 0.062" material="mat_bin_duracell"/>
+      <geom class="bin_wall" pos="0 -0.079 0.068" size="0.085 0.006 0.062" material="mat_bin_duracell"/>
+      <!-- Flared Top Rim Collar -->
+      <geom class="factory_visual" type="box" pos=" 0.084 0 0.128" size="0.008 0.091 0.005" material="mat_bin_duracell"/>
+      <geom class="factory_visual" type="box" pos="-0.084 0 0.128" size="0.008 0.091 0.005" material="mat_bin_duracell"/>
+      <geom class="factory_visual" type="box" pos="0  0.084 0.128" size="0.091 0.008 0.005" material="mat_bin_duracell"/>
+      <geom class="factory_visual" type="box" pos="0 -0.084 0.128" size="0.091 0.008 0.005" material="mat_bin_duracell"/>
+      <!-- Outward Signage Placards -->
+      <geom class="factory_visual" type="mesh" mesh="mesh_placard_bin" pos="0 -0.087 0.070" material="mat_bin_lbl_duracell"/>
+      <geom class="factory_visual" type="mesh" mesh="mesh_placard_bin" pos="0.087 0 0.070" euler="0 0 1.5708" material="mat_bin_lbl_duracell"/>
+    </body>
+
+    <!-- BIN 2: ENERGIZER (Alkaline) at (-0.33, +0.20) -->
+    <body name="bin_energizer" pos="-0.33 0.20 -0.18" euler="0 0 0.65">
+      <geom class="bin_wall" pos="0 0 0.006" size="0.085 0.085 0.006" material="mat_bin_energizer"/>
+      <geom class="bin_cushion" pos="0 0 0.015" size="0.072 0.072 0.004" material="mat_rubber_dark"/>
+      <geom class="bin_wall" pos=" 0.079 0 0.068" size="0.006 0.085 0.062" material="mat_bin_energizer"/>
+      <geom class="bin_wall" pos="-0.079 0 0.068" size="0.006 0.085 0.062" material="mat_bin_energizer"/>
+      <geom class="bin_wall" pos="0  0.079 0.068" size="0.085 0.006 0.062" material="mat_bin_energizer"/>
+      <geom class="bin_wall" pos="0 -0.079 0.068" size="0.085 0.006 0.062" material="mat_bin_energizer"/>
+      <geom class="factory_visual" type="box" pos=" 0.084 0 0.128" size="0.008 0.091 0.005" material="mat_bin_energizer"/>
+      <geom class="factory_visual" type="box" pos="-0.084 0 0.128" size="0.008 0.091 0.005" material="mat_bin_energizer"/>
+      <geom class="factory_visual" type="box" pos="0  0.084 0.128" size="0.091 0.008 0.005" material="mat_bin_energizer"/>
+      <geom class="factory_visual" type="box" pos="0 -0.084 0.128" size="0.091 0.008 0.005" material="mat_bin_energizer"/>
+      <geom class="factory_visual" type="mesh" mesh="mesh_placard_bin" pos="0 -0.087 0.070" material="mat_bin_lbl_energizer"/>
+      <geom class="factory_visual" type="mesh" mesh="mesh_placard_bin" pos="-0.087 0 0.070" euler="0 0 -1.5708" material="mat_bin_lbl_energizer"/>
+    </body>
+
+    <!-- BIN 3: PANASONIC (Li-Ion 18650) at (-0.33, -0.20) -->
+    <body name="bin_panasonic" pos="-0.33 -0.20 -0.18" euler="0 0 0.55">
+      <geom class="bin_wall" pos="0 0 0.006" size="0.085 0.085 0.006" material="mat_bin_panasonic"/>
+      <geom class="bin_cushion" pos="0 0 0.015" size="0.072 0.072 0.004" material="mat_rubber_dark"/>
+      <geom class="bin_wall" pos=" 0.079 0 0.068" size="0.006 0.085 0.062" material="mat_bin_panasonic"/>
+      <geom class="bin_wall" pos="-0.079 0 0.068" size="0.006 0.085 0.062" material="mat_bin_panasonic"/>
+      <geom class="bin_wall" pos="0  0.079 0.068" size="0.085 0.006 0.062" material="mat_bin_panasonic"/>
+      <geom class="bin_wall" pos="0 -0.079 0.068" size="0.085 0.006 0.062" material="mat_bin_panasonic"/>
+      <geom class="factory_visual" type="box" pos=" 0.084 0 0.128" size="0.008 0.091 0.005" material="mat_bin_panasonic"/>
+      <geom class="factory_visual" type="box" pos="-0.084 0 0.128" size="0.008 0.091 0.005" material="mat_bin_panasonic"/>
+      <geom class="factory_visual" type="box" pos="0  0.084 0.128" size="0.091 0.008 0.005" material="mat_bin_panasonic"/>
+      <geom class="factory_visual" type="box" pos="0 -0.084 0.128" size="0.091 0.008 0.005" material="mat_bin_panasonic"/>
+      <geom class="factory_visual" type="mesh" mesh="mesh_placard_bin" pos="0 -0.087 0.070" material="mat_bin_lbl_panasonic"/>
+      <geom class="factory_visual" type="mesh" mesh="mesh_placard_bin" pos="-0.087 0 0.070" euler="0 0 -1.5708" material="mat_bin_lbl_panasonic"/>
+    </body>
+
+    <!-- BIN 4: SAMSUNG SDI (Li-Ion 21700/18650) at (+0.02, -0.39) -->
+    <body name="bin_samsung" pos="0.02 -0.39 -0.18" euler="0 0 0.55">
+      <geom class="bin_wall" pos="0 0 0.006" size="0.085 0.085 0.006" material="mat_bin_samsung"/>
+      <geom class="bin_cushion" pos="0 0 0.015" size="0.072 0.072 0.004" material="mat_rubber_dark"/>
+      <geom class="bin_wall" pos=" 0.079 0 0.068" size="0.006 0.085 0.062" material="mat_bin_samsung"/>
+      <geom class="bin_wall" pos="-0.079 0 0.068" size="0.006 0.085 0.062" material="mat_bin_samsung"/>
+      <geom class="bin_wall" pos="0  0.079 0.068" size="0.085 0.006 0.062" material="mat_bin_samsung"/>
+      <geom class="bin_wall" pos="0 -0.079 0.068" size="0.085 0.006 0.062" material="mat_bin_samsung"/>
+      <geom class="factory_visual" type="box" pos=" 0.084 0 0.128" size="0.008 0.091 0.005" material="mat_bin_samsung"/>
+      <geom class="factory_visual" type="box" pos="-0.084 0 0.128" size="0.008 0.091 0.005" material="mat_bin_samsung"/>
+      <geom class="factory_visual" type="box" pos="0  0.084 0.128" size="0.091 0.008 0.005" material="mat_bin_samsung"/>
+      <geom class="factory_visual" type="box" pos="0 -0.084 0.128" size="0.091 0.008 0.005" material="mat_bin_samsung"/>
+      <geom class="factory_visual" type="mesh" mesh="mesh_placard_bin" pos="0 -0.087 0.070" material="mat_bin_lbl_samsung"/>
+      <geom class="factory_visual" type="mesh" mesh="mesh_placard_bin" pos="0.087 0 0.070" euler="0 0 1.5708" material="mat_bin_lbl_samsung"/>
+    </body>
+
+    <!-- ===================================================================== -->
+    <!-- CLUTTERED ORIGINAL BATTERIES & RANDOM GARBAGE STREAM ON CONVEYOR      -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. Duracell Coppertop D-Cell (LR20) - Lying flat at pick zone -->
+    <body name="bat_duracell_d_1" pos="0.372 -0.010 0.0176" quat="0.6805 0.6805 0.1920 0.1920">
+      <freejoint name="bat_duracell_d_1_joint"/>
+      <geom name="bat_duracell_d_1_col" class="battery_geom" type="cylinder" size="0.0171 0.03075" mass="0.140"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_sleeve_d" pos="0 0 -0.0010" material="mat_bat_duracell_d"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.02975" size="0.0166 0.0010" material="mat_battery_nickel"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.02775" size="0.0165 0.0010" material="mat_battery_nickel"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.02950" size="0.0048 0.00125" material="mat_battery_nickel"/>
+    </body>
+
+    <!-- 2. Panasonic NCR18650B Li-Ion - Lying flat diagonally beside Duracell -->
+    <body name="bat_panasonic_18650_1" pos="0.440 0.022 0.0098" quat="0.6398 0.6398 -0.3012 -0.3012">
+      <freejoint name="bat_panasonic_18650_1_joint"/>
+      <geom name="bat_panasonic_18650_1_col" class="battery_geom" type="cylinder" size="0.0093 0.03260" mass="0.047"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_sleeve_18650" pos="0 0 -0.0005" material="mat_bat_panasonic_18650"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.0318" size="0.0090 0.0008" material="mat_battery_nickel"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.0310" size="0.0091 0.0007" material="mat_safety_black"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.0312" size="0.0072 0.0012" material="mat_battery_nickel"/>
+    </body>
+
+    <!-- 3. Energizer MAX C-Cell (LR14) - Standing angled near garbage -->
+    <body name="bat_energizer_c_1" pos="0.365 -0.175 0.0255" quat="0.8253 0.0000 0.0000 0.5646">
+      <freejoint name="bat_energizer_c_1_joint"/>
+      <geom name="bat_energizer_c_1_col" class="battery_geom" type="cylinder" size="0.0131 0.02500" mass="0.068"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_sleeve_c" pos="0 0 -0.0010" material="mat_bat_energizer_c"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.0240" size="0.0126 0.0010" material="mat_battery_nickel"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.0222" size="0.0125 0.0010" material="mat_battery_nickel"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.0238" size="0.0038 0.0012" material="mat_battery_nickel"/>
+    </body>
+
+    <!-- 4. Samsung SDI INR21700-50E Blue Li-Ion - Lying flat diagonally -->
+    <body name="bat_samsung_21700_1" pos="0.432 -0.258 0.0114" quat="0.6916 0.6916 0.1474 0.1474">
+      <freejoint name="bat_samsung_21700_1_joint"/>
+      <geom name="bat_samsung_21700_1_col" class="battery_geom" type="cylinder" size="0.01085 0.03510" mass="0.069"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_sleeve_21700" pos="0 0 -0.0005" material="mat_bat_samsung_21700"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.0343" size="0.0105 0.0008" material="mat_battery_nickel"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.0335" size="0.0106 0.0008" material="mat_safety_black"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.0338" size="0.0085 0.0013" material="mat_battery_nickel"/>
+    </body>
+
+    <!-- 5. Duracell Coppertop 9V Block (6LR61) - Lying flat on broad face -->
+    <body name="bat_duracell_9v_1" pos="0.365 -0.358 0.0092" quat="0.6618 0.6618 -0.2491 -0.2491">
+      <freejoint name="bat_duracell_9v_1_joint"/>
+      <geom name="bat_duracell_9v_1_col" class="battery_geom" type="box" size="0.01325 0.00875 0.02425" mass="0.046"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_casing_9v" pos="0 0 -0.0020" material="mat_bat_duracell_9v"/>
+      <geom class="battery_vis" type="cylinder" pos="-0.0063 0 0.0218" size="0.0033 0.0024" material="mat_battery_nickel"/>
+      <geom class="battery_vis" type="cylinder" pos=" 0.0063 0 0.0218" size="0.0040 0.0024" material="mat_battery_nickel"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.0238" size="0.0075 0.0004" material="mat_battery_nickel"/>
+    </body>
+
+    <!-- 6. Energizer Industrial D-Cell (EN95) - Lying flat across belt -->
+    <body name="bat_energizer_d_1" pos="0.442 -0.468 0.0176" quat="0.5876 0.5876 -0.3934 -0.3934">
+      <freejoint name="bat_energizer_d_1_joint"/>
+      <geom name="bat_energizer_d_1_col" class="battery_geom" type="cylinder" size="0.0171 0.03075" mass="0.138"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_sleeve_d" pos="0 0 -0.0010" material="mat_bat_energizer_d"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.02975" size="0.0166 0.0010" material="mat_battery_nickel"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.02775" size="0.0165 0.0010" material="mat_battery_nickel"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.02950" size="0.0048 0.00125" material="mat_battery_nickel"/>
+    </body>
+
+    <!-- 7. Samsung SDI INR18650-30Q Pink Li-Ion - Lying flat diagonally -->
+    <body name="bat_samsung_30q_1" pos="0.358 -0.578 0.0098" quat="0.7002 0.7002 0.0987 0.0987">
+      <freejoint name="bat_samsung_30q_1_joint"/>
+      <geom name="bat_samsung_30q_1_col" class="battery_geom" type="cylinder" size="0.0093 0.03260" mass="0.046"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_sleeve_18650" pos="0 0 -0.0005" material="mat_bat_samsung_30q"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.0318" size="0.0090 0.0008" material="mat_battery_nickel"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.0310" size="0.0091 0.0007" material="mat_safety_black"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.0312" size="0.0072 0.0012" material="mat_battery_nickel"/>
+    </body>
+
+    <!-- 8. Unknown / Damaged Scrap Cell - Lying sideways -->
+    <body name="bat_scrap_1" pos="0.432 -0.688 0.0136" quat="0.6776 0.6776 -0.2022 -0.2022">
+      <freejoint name="bat_scrap_1_joint"/>
+      <geom name="bat_scrap_1_col" class="battery_geom" type="cylinder" size="0.0131 0.02750" mass="0.075"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_sleeve_scrap" pos="0 0 -0.0008" material="mat_bat_scrap"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.0265" size="0.0125 0.0010" material="mat_steel_dark"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.0252" size="0.0126 0.0010" material="mat_steel_dark"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.0265" size="0.0110 0.0010" material="mat_steel_dark"/>
+    </body>
+
+    <!-- 9. Second Panasonic NCR18650B Li-Ion - Standing upright in clutter -->
+    <body name="bat_panasonic_18650_2" pos="0.368 -0.790 0.0330" quat="0.9110 0.0000 0.0000 0.4123">
+      <freejoint name="bat_panasonic_18650_2_joint"/>
+      <geom name="bat_panasonic_18650_2_col" class="battery_geom" type="cylinder" size="0.0093 0.03260" mass="0.047"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_sleeve_18650" pos="0 0 -0.0005" material="mat_bat_panasonic_18650"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.0318" size="0.0090 0.0008" material="mat_battery_nickel"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.0310" size="0.0091 0.0007" material="mat_safety_black"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.0312" size="0.0072 0.0012" material="mat_battery_nickel"/>
+    </body>
+
+    <!-- ===================================================================== -->
+    <!-- RANDOM GARBAGE / DEBRIS MATERIAL MIXED WITH BATTERIES ON CONVEYOR     -->
+    <!-- ===================================================================== -->
+
+    <!-- G1. Crushed Red Cola Aluminum Can -->
+    <body name="garb_can_cola_1" pos="0.435 -0.095 0.0175" quat="0.6930 0.6930 0.1405 0.1405">
+      <freejoint name="garb_can_cola_1_joint"/>
+      <geom name="garb_can_cola_1_col" class="garbage_geom" type="box" size="0.025 0.017 0.0475" mass="0.015"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_garb_soda_can" material="mat_garb_soda_red"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.047" size="0.019 0.001" material="mat_stainless"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.047" size="0.019 0.001" material="mat_stainless"/>
+    </body>
+
+    <!-- G2. Crumpled Plastic Snack Wrapper -->
+    <body name="garb_wrapper_1" pos="0.352 -0.088 0.0060" quat="0.9477 0.0000 0.0000 0.3193">
+      <freejoint name="garb_wrapper_1_joint"/>
+      <geom name="garb_wrapper_1_col" class="garbage_geom" type="box" size="0.038 0.026 0.0055" mass="0.006"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_garb_wrapper" material="mat_garb_wrapper"/>
+    </body>
+
+    <!-- G3. Torn Corrugated Cardboard Scrap -->
+    <body name="garb_cardboard_1" pos="0.440 -0.175 0.0045" quat="0.9748 0.0000 0.0000 -0.2231">
+      <freejoint name="garb_cardboard_1_joint"/>
+      <geom name="garb_cardboard_1_col" class="garbage_geom" type="box" size="0.046 0.032 0.0040" mass="0.022"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_garb_cardboard" material="mat_garb_cardboard"/>
+    </body>
+
+    <!-- G4. Crushed Clear-Blue PET Water Bottle -->
+    <body name="garb_bottle_1" pos="0.355 -0.270 0.0235" quat="0.6963 0.6963 -0.1231 -0.1231">
+      <freejoint name="garb_bottle_1_joint"/>
+      <geom name="garb_bottle_1_col" class="garbage_geom" type="box" size="0.025 0.023 0.062" mass="0.020"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.010" size="0.0245 0.048" material="mat_pet_plastic"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_garb_bottle_lbl" pos="0 0 -0.005" material="mat_garb_bottle_lbl"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.044" size="0.015 0.010" material="mat_pet_plastic"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.058" size="0.011 0.007" material="mat_pet_cap"/>
+    </body>
+
+    <!-- G5. Broken Green E-Waste PCB Scrap -->
+    <body name="garb_pcb_1" pos="0.442 -0.368 0.0030" quat="0.9110 0.0000 0.0000 0.4123">
+      <freejoint name="garb_pcb_1_joint"/>
+      <geom name="garb_pcb_1_col" class="garbage_geom" type="box" size="0.034 0.023 0.0020" mass="0.018"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_garb_pcb" material="mat_garb_pcb"/>
+      <geom class="battery_vis" type="box" pos="-0.008 0.004 0.0035" size="0.008 0.008 0.0015" material="mat_safety_black"/>
+      <geom class="battery_vis" type="box" pos=" 0.014 -0.006 0.0035" size="0.006 0.005 0.0015" material="mat_safety_black"/>
+    </body>
+
+    <!-- G6. Crushed Blue Soda Can -->
+    <body name="garb_can_blue_1" pos="0.354 -0.475 0.0175" quat="0.6540 0.6540 -0.2688 -0.2688">
+      <freejoint name="garb_can_blue_1_joint"/>
+      <geom name="garb_can_blue_1_col" class="garbage_geom" type="box" size="0.025 0.017 0.0475" mass="0.015"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_garb_soda_can" material="mat_garb_soda_blue"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.047" size="0.019 0.001" material="mat_stainless"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.047" size="0.019 0.001" material="mat_stainless"/>
+    </body>
+
+    <!-- G7. Second Crumpled Snack Foil Wrapper -->
+    <body name="garb_wrapper_2" pos="0.436 -0.588 0.0060" quat="0.9664 0.0000 0.0000 -0.2571">
+      <freejoint name="garb_wrapper_2_joint"/>
+      <geom name="garb_wrapper_2_col" class="garbage_geom" type="box" size="0.038 0.026 0.0055" mass="0.006"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_garb_wrapper" material="mat_garb_wrapper"/>
+    </body>
+
+    <!-- G8. Second Corrugated Cardboard Scrap -->
+    <body name="garb_cardboard_2" pos="0.356 -0.692 0.0045" quat="0.9359 0.0000 0.0000 0.3523">
+      <freejoint name="garb_cardboard_2_joint"/>
+      <geom name="garb_cardboard_2_col" class="garbage_geom" type="box" size="0.046 0.032 0.0040" mass="0.022"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_garb_cardboard" material="mat_garb_cardboard"/>
+    </body>
+
+    <!-- G9. Scrap Metal Bracket & Fastener Debris -->
+    <body name="garb_metal_1" pos="0.440 -0.798 0.0085" quat="0.9004 0.0000 0.0000 0.4350">
+      <freejoint name="garb_metal_1_joint"/>
+      <geom name="garb_metal_1_col" class="garbage_geom" type="box" size="0.022 0.014 0.0080" mass="0.035"/>
+      <geom class="battery_vis" type="box" pos="0 0 -0.004" size="0.021 0.013 0.003" material="mat_steel_frame"/>
+      <geom class="battery_vis" type="box" pos="-0.016 0 0.002" size="0.003 0.013 0.006" material="mat_steel_frame"/>
+      <geom class="battery_vis" type="cylinder" pos="0.008 0.002 0.003" size="0.006 0.004" material="mat_aluminum"/>
+    </body>
+
+    <!-- G10. Second Crushed PET Plastic Bottle at Infeed -->
+    <body name="garb_bottle_2" pos="0.402 -0.885 0.0235" quat="0.7016 0.7016 0.0882 0.0882">
+      <freejoint name="garb_bottle_2_joint"/>
+      <geom name="garb_bottle_2_col" class="garbage_geom" type="box" size="0.025 0.023 0.062" mass="0.020"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0 -0.010" size="0.0245 0.048" material="mat_pet_plastic"/>
+      <geom class="battery_vis" type="mesh" mesh="mesh_garb_bottle_lbl" pos="0 0 -0.005" material="mat_garb_bottle_lbl"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.044" size="0.015 0.010" material="mat_pet_plastic"/>
+      <geom class="battery_vis" type="cylinder" pos="0 0  0.058" size="0.011 0.007" material="mat_pet_cap"/>
+    </body>
+
+    <!-- Mocap Target Marker for Interactive DiffIK / Diagnostics -->
+    <body name="target" pos="0.40 0.00 0.18" mocap="true">
+      <geom type="sphere" size="0.012" contype="0" conaffinity="0" group="4" rgba="0.2 0.8 1.0 0.35"/>
+      <site name="target_site" type="sphere" size="0.004" rgba="0.1 0.9 1.0 0.7" group="5"/>
+    </body>
+  </worldbody>
+
+  <sensor>
+    <!-- 6-Axis Wrist Force/Torque Sensor at tool0 attachment_site -->
+    <force name="wrist_force" site="attachment_site" cutoff="50"/>
+    <torque name="wrist_torque" site="attachment_site" cutoff="10"/>
+  </sensor>
+
+  <keyframe>
+    <!-- qpos: 6 arm + 8 gripper + 19 * 7 freejoint (9 batteries + 10 garbage items) = 147 -->
+    <!-- Arm starts in clean elbow-up hover pose above pick zone (0.40, 0.0, 0.18m) -->
+    <key name="home"
+      qpos="-0.1485 0.2248 -0.2021 0.1149 -0.5154 1.5677  0 0 0 0 0 0 0 0
+            0.3720 -0.0100 0.0176 0.6805 0.6805 0.1920 0.1920
+            0.4400  0.0220 0.0098 0.6398 0.6398 -0.3012 -0.3012
+            0.3650 -0.1750 0.0255 0.8253 0.0000 0.0000 0.5646
+            0.4320 -0.2580 0.0114 0.6916 0.6916 0.1474 0.1474
+            0.3650 -0.3580 0.0092 0.6618 0.6618 -0.2491 -0.2491
+            0.4420 -0.4680 0.0176 0.5876 0.5876 -0.3934 -0.3934
+            0.3580 -0.5780 0.0098 0.7002 0.7002 0.0987 0.0987
+            0.4320 -0.6880 0.0136 0.6776 0.6776 -0.2022 -0.2022
+            0.3680 -0.7900 0.0330 0.9110 0.0000 0.0000 0.4123
+            0.4350 -0.0950 0.0175 0.6930 0.6930 0.1405 0.1405
+            0.3520 -0.0880 0.0060 0.9477 0.0000 0.0000 0.3193
+            0.4400 -0.1750 0.0045 0.9748 0.0000 0.0000 -0.2231
+            0.3550 -0.2700 0.0235 0.6963 0.6963 -0.1231 -0.1231
+            0.4420 -0.3680 0.0030 0.9110 0.0000 0.0000 0.4123
+            0.3540 -0.4750 0.0175 0.6540 0.6540 -0.2688 -0.2688
+            0.4360 -0.5880 0.0060 0.9664 0.0000 0.0000 -0.2571
+            0.3560 -0.6920 0.0045 0.9359 0.0000 0.0000 0.3523
+            0.4400 -0.7980 0.0085 0.9004 0.0000 0.0000 0.4350
+            0.4020 -0.8850 0.0235 0.7016 0.7016 0.0882 0.0882"
+      ctrl="-0.1485 0.2248 -0.2021 0.1149 -0.5154 1.5677  0"/>
+  </keyframe>
+</mujoco>

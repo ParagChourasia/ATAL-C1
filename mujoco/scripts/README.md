@@ -10,6 +10,9 @@ Task-space control scripts inspired by [kevinzakka/mjctrl](https://github.com/ke
 | `diffik_nullspace.py` | Differential IK + nullspace posture control toward `home` | Draggable mocap target (`--mode mocap`) |
 | `opspace.py` | Operational Space Control (Cartesian impedance torque control + gravity/Coriolis comp) | Draggable mocap target (`--mode mocap`) |
 | `pick_and_place_diffik.py` | Autonomous DiffIK + Robotiq 2F-85 pick-and-place state machine | Picks & places `grasp_cube` |
+| `factory_battery_sorting.py` | Cluttered continuous conveyor + overhead RGB-D DiffIK sorting cell | Overhead RGB-D vision + live Mask HUD + continuous moving-belt tracking by default (`--no-vision` / `--no-hud` to disable) |
+| `overhead_battery_detector.py` | Overhead RGB-D detection, segmentation & grasp pose estimator | Segments batteries/garbage from `vision_overhead`, displays live/interactive Annotated+Mask+Depth HUD (`--no-show` to suppress) |
+| `generate_factory_assets.py` | Procedural UV-mapped `.obj` & `.png` generator for batteries, garbage debris & signage | Regenerates `mujoco/assets/factory/` |
 
 ## Usage
 
@@ -30,6 +33,17 @@ python mujoco/scripts/opspace.py --mode circle
 
 # 5. Autonomous Pick-and-Place with Robotiq 2F-85
 python mujoco/scripts/pick_and_place_diffik.py
+
+# 6. Factory Cluttered Battery-from-Garbage Sorting Workcell (overhead RGB-D + live HUD by default)
+~/venv/bin/python mujoco/scripts/factory_battery_sorting.py
+~/venv/bin/python mujoco/scripts/factory_battery_sorting.py --randomize --seed 123 --vision-dir /tmp/vision_live
+~/venv/bin/python mujoco/scripts/factory_battery_sorting.py --randomize --loop
+~/venv/bin/python mujoco/scripts/factory_battery_sorting.py --no-vision   # legacy oracle baseline
+~/venv/bin/python mujoco/scripts/factory_battery_sorting.py --headless    # default --max-seconds 165
+
+# 7. Standalone Overhead RGB-D Battery Detection, Segmentation & Grasp Pose Evaluation
+~/venv/bin/python mujoco/scripts/overhead_battery_detector.py
+~/venv/bin/python mujoco/scripts/overhead_battery_detector.py --randomize --seed 123 --eval --out-dir /tmp/vision_rand
 ```
 
 ### Interactive Mocap Target Tip
